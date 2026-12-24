@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<title>Виртуалды химия зертханасы</title>
+<meta name="claude:search" content="Қазақ тіліндегі виртуалды химия зертханасы. Пайдаланушы тұз немесе сірке қышқылын титрлейді, индикатор таңдайды, pH қисығын көреді, белгісіз концентрацияны есептеп, сынақ режимінде ұпай жинайды. Құрал-жабдық каталогы мен қауіпсіздік тесті бар. Virtual chemistry lab, titration simulator, pH curve.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0b1c);--ink:light-dark(#2b0f29,#fbeaf5);--soft:light-dark(#fde4f1,#3a1636);--hot:light-dark(#c4106f,#ff6db5);--on:light-dark(#fff,#2b0f29);--mid:light-dark(#6d4a69,#d0abc8);--line:light-dark(#b795b0,#7a5273)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+section,header,footer{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+section>*,header>*,footer>*{max-width:1200px;margin-inline:auto}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(26px,3.6vw,36px)}h1,h2,h3{line-height:1.1;margin-block:0 12px;font-weight:800}
+p{margin-block:0 14px;max-width:68ch}section>p,header>p,footer>p{max-width:1200px}
+button,input{font:inherit;min-height:44px;border-radius:8px;border:2px solid var(--hot);padding:8px 16px;background:var(--bg);color:var(--ink)}
+button{font-weight:600;cursor:pointer}button.main{background:var(--hot);color:var(--on)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--soft);padding-bottom:24px}
+nav{display:flex;flex-wrap:wrap;gap:4px 22px;margin-bottom:20px}
+nav a{color:var(--ink);font-weight:600;padding-block:10px}
+#lab{background:var(--soft);padding-top:0}
+.bench{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,40px);align-items:center}
+.bench>svg{width:100%;max-height:560px}
+#read{display:flex;flex-wrap:wrap;gap:6px 36px;margin:0 0 16px}#read div{font-size:15px}#read b{display:block;font-size:38px;line-height:1.1;font-variant-numeric:tabular-nums}
+#liq,#bur{transition:all .3s}
+.set{gap:12px 24px!important;margin-bottom:22px}.set label{display:grid;font-size:15px}select{font:inherit;min-height:44px;border-radius:8px;border:2px solid var(--hot);padding:8px 12px;background:var(--bg);color:var(--ink);max-width:100%}
+.set .sw{display:flex;gap:10px;align-items:center;min-height:44px;align-self:end;font-size:16px;font-weight:600}.sw input{width:22px;height:22px;min-height:0;accent-color:var(--hot)}
+#drop{opacity:0}#drop.go{animation:fall .38s ease-in}@keyframes fall{0%{opacity:1;transform:translateY(0)}95%{opacity:1}100%{opacity:0;transform:translateY(105px)}}
+#tapbar{transition:transform .2s;transform-origin:180px 250px}.open #tapbar{transform:rotate(90deg)}
+#hid{border:2px dashed var(--line);border-radius:8px;padding:28px 20px;margin-top:18px}[hidden]{display:none!important}
+#plot{width:100%;height:290px;display:block;margin-top:18px}
+@media(max-width:640px){.bench{grid-template-columns:minmax(0,1fr)}.bench>svg{max-height:380px}}
+</style>
+<header>
+<nav><a href="#lab">Титрлеу</a><a href="#esep">Есептеу</a><a href="#jurnal">Журнал</a><a href="#katalog">Құралдар</a><a href="#test">Қауіпсіздік тесті</a></nav>
+<h1>Виртуалды химия зертханасы</h1>
+<p>Колбада концентрациясы белгісіз 20 мл қышқыл бар. Қышқыл мен индикаторды таңдап, бюреткадан 0,100 М NaOH ерітіндісін тамызыңыз да, түс өзгеретін сәтті табыңыз.</p>
+</header>
+<section id="lab">
+<div class="row set">
+<label for="acid">Қышқыл<select id="acid"></select></label>
+<label for="indi">Индикатор<select id="indi"></select></label>
+<label class="sw" for="exam"><input type="checkbox" id="exam">Сынақ режимі</label>
+</div>
+<div class="bench">
+<svg viewBox="30 10 270 445" role="img" aria-label="Штативке бекітілген бюретка және оның астындағы колба">
+<defs><clipPath id="fl"><path d="M163 296V332L108 424Q102 438 118 438H242Q258 438 252 424L197 332V296Z"/></clipPath></defs>
+<rect x="40" y="438" width="230" height="12" rx="3" fill="#5b3a57"/><rect x="58" y="16" width="8" height="424" fill="#8d6d88"/>
+<rect x="60" y="92" width="112" height="8" fill="#5b3a57"/><rect x="164" y="84" width="32" height="24" rx="4" fill="#5b3a57"/>
+<rect x="170" y="22" width="20" height="214" fill="#ffffff" stroke="#5b3a57" stroke-width="2"/>
+<rect id="bur" x="171" y="30" width="18" height="205" fill="#9fd3ea"/>
+<g id="ticks" stroke="#5b3a57" fill="var(--ink)" font-size="13"></g>
+<path d="M172 236H188L183 250V276H177V250Z" fill="#9fd3ea" stroke="#5b3a57" stroke-width="2"/>
+<rect id="tapbar" x="160" y="246" width="40" height="8" rx="4" fill="#c4106f"/><circle id="drop" cx="180" cy="282" r="4" fill="#5db4d8"/>
+<path d="M163 296V332L108 424Q102 438 118 438H242Q258 438 252 424L197 332V296Z" fill="#ffffff"/>
+<g clip-path="url(#fl)"><rect id="liq" x="95" y="400" width="170" height="60" fill="#e3f1f7"/><path d="M200 332L256 424V440H236Z" fill="#fff" opacity=".35"/></g>
+<path d="M163 296V332L108 424Q102 438 118 438H242Q258 438 252 424L197 332V296M157 296H203" fill="none" stroke="#5b3a57" stroke-width="3" stroke-linecap="round"/>
+<text x="206" y="44" font-size="14" font-weight="600" fill="var(--ink)" dx="14">NaOH</text>
+</svg>
+<div>
+<div id="read" aria-live="polite"><div>pH<b id="ph"></b></div><div>Құйылған NaOH, мл<b id="vol"></b></div><div>Индикатор<b id="ind"></b></div></div>
+<div class="row"><button class="main" data-add="0.1">Тамшы 0,1 мл</button><button id="tap" aria-pressed="false">Кранды ашу</button><button data-add="1">+1 мл</button><button data-add="5">+5 мл</button><button id="undo">Қайтару</button><button id="fresh">Жаңа үлгі</button></div>
+<svg id="plot" role="img" aria-label="pH мәнінің құйылған NaOH көлеміне тәуелділік графигі"></svg>
+<p id="hid" hidden>Сынақ режимінде pH пен график жасырулы. Тек колбаның түсіне қараңыз, жауапты тексерген соң график ашылады.</p>
+</div></div>
+</section>
+
+<style>#esep{background:var(--hot);color:var(--on)}#esep input{width:130px;border-color:var(--ink)}#esep button{border-color:var(--ink)}.formula{font-size:clamp(20px,3vw,30px);font-weight:600}</style>
+<section id="esep">
+<h2>Қышқыл концентрациясын есептеңіз</h2>
+<p class="formula">C(қышқыл) = C(NaOH) × V(NaOH) ÷ V(қышқыл)</p>
+<p>V(NaOH) – ерітінді <span id="endc"></span> сәттегі көлем. Сынақ режимінде 1%-ға дейінгі қателікке 3 ұпай, 2%-ға дейін 2 ұпай беріледі, әр қате жауап бір ұпай кемітеді.</p>
+<div class="row"><label for="ans">C(қышқыл), моль/л</label><input id="ans" inputmode="decimal" autocomplete="off" placeholder="0,000"><button id="check">Тексеру</button></div>
+<p id="verdict" role="status" style="margin-top:14px;font-weight:600"></p>
+</section>
+
+<style>#jur{width:100%;border-collapse:collapse;margin-bottom:16px}#jur th,#jur td{text-align:start;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}#sum{font-size:22px;font-weight:600}
+@media(max-width:600px){#jur thead{display:none}#jur tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}#jur td{border:0;padding:3px 0;display:flex;gap:12px}#jur td::before{content:attr(data-l);width:8.5em;flex:none;color:var(--mid)}}</style>
+<section id="jurnal">
+<h2>Тәжірибе журналы</h2>
+<p id="sum"></p>
+<table id="jur"></table>
+<button id="wipe">Журналды тазалау</button>
+</section>
+
+<style>#devs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 40px}#devs article{border-top:3px solid var(--hot);padding-top:14px}#find{width:min(100%,360px);margin-bottom:24px}#devs dt{font-weight:600}#devs dd{margin:0 0 10px}</style>
+<section id="katalog">
+<h2>Құрал-жабдықтар каталогы</h2>
+<p>Әзірге екі үлгі жазба бар. Қалғанын топ өз зертханасындағы құралдармен толықтырады.</p>
+<label for="find">Құралды іздеу</label><br><input id="find" type="search" autocomplete="off">
+<div id="devs"></div>
+</section>
+
+<style>#test{background:var(--soft)}fieldset{border:0;padding:0;margin:0 0 24px}legend{font-weight:600;font-size:18px;padding:0;margin-bottom:8px}fieldset label{display:flex;gap:10px;align-items:center;min-height:44px}fieldset input{min-height:0;width:20px;height:20px;accent-color:var(--hot);flex:none}.why{font-weight:600;margin:4px 0}</style>
+<section id="test">
+<h2>Қауіпсіздік тесті</h2>
+<form id="quiz"></form>
+</section>
+<footer><p>Бастапқы нұсқасы Claude жасанды интеллектісінің көмегімен жасалды. Симулятор – оқу моделі: температура 25 °C, HCl мен NaOH толық диссоциацияланады, сірке қышқылы үшін pKa = 4,76, активтілік коэффициенттері ескерілмейді.</p></footer>
+
+<script>
+{
+/* ===== ТОП ТОЛТЫРАТЫН БӨЛІК =====
+   Жаңа құрал қосу үшін { ... } блогын көшіріп, мәтінін өзгертіңіз. */
+const DEVICES=[
+ {name:'Бюретка',use:'Титрлеу кезінде ерітінді көлемін дәл өлшеп құяды.',how:'Көлемді көз деңгейінде, мөлдір ерітіндіде менискінің төменгі шеті бойынша оқиды.',safe:'Толтырғанда бюретканы төмен түсіріп, қорғаныш көзілдірік киіңіз.'},
+ {name:'pH-метр',use:'Ерітіндінің қышқылдығын электрод арқылы өлшейді.',how:'Алдымен буферлік ерітінділермен калибрлеп, электродты дистилденген сумен шаяды.',safe:'Электродтың шыны ұшы нәзік, оны ыдыс түбіне тигізбеңіз.'}
+];
+/* Жаңа сұрақ: q – сұрақ, a – жауаптар, ok – дұрыс жауаптың реті (0-ден басталады), why – түсіндірме */
+const QUESTIONS=[
+ {q:'Концентрлі күкірт қышқылын қалай сұйылтады?',a:['Суды қышқылға құяды','Қышқылды суға аздап құйып, араластырады','Екеуін бірден қосады'],ok:1,why:'Сұйылту кезінде көп жылу бөлінеді. Су қышқылға құйылса, қайнап шашырауы мүмкін.'},
+ {q:'Сілті теріге тисе, бірінші не істейді?',a:['Ағынды сумен ұзақ шаяды','Қышқылмен бейтараптайды','Құрғақ шүберекпен сүртіп қояды'],ok:0,why:'Дереу мол ағынды сумен кемінде 15 минут шайып, оқытушыға хабарлаңыз.'}
+];
+
+/* ===== СИМУЛЯТОР ===== */
+const $=i=>document.getElementById(i), CB=0.1, VA=20, MAX=50, KW=1e-14;
+const fmt=(n,d)=>n.toFixed(d).replace('.',',');
+const rnd=()=>Math.round(60+Math.random()*80)/1000;
+let ca=0.084, steps=[0,5,10,12];
+const V=()=>steps[steps.length-1];
+const ACIDS=[{n:'Тұз қышқылы, HCl',s:'HCl',ka:Infinity},{n:'Сірке қышқылы, CH₃COOH',s:'CH₃COOH',ka:10**-4.76}];
+/* lo–hi: түс өзгеретін pH аралығы; a, b: басқы және соңғы түс (RGB) */
+const INDS=[
+ {n:'Фенолфталеин',lo:8.2,hi:10,a:[219,237,246],b:[226,40,140],t:['түссіз','ақшыл қызғылт','қызғылт'],end:'алғаш рет тұрақты ақшыл қызғылт түске боялған'},
+ {n:'Бромтимол көгі',lo:6,hi:7.6,a:[245,205,50],b:[40,100,205],t:['сары','жасыл','көк'],end:'сарыдан жасыл не көк түске ауысқан'},
+ {n:'Метилоранж',lo:3.1,hi:4.4,a:[222,50,45],b:[250,195,60],t:['қызыл','қызғылт сары','сары'],end:'қызылдан сары түске ауысқан'}];
+let ai=0,ii=0,exam=false,tries=0,done=false,timer=0,log=[];
+/* Заряд балансы: [H+] + [Na+] = [OH-] + [A-], мұнда [A-] = C·Ka/(Ka+[H+]).
+   Теңдеуді аралықты қақ бөлу әдісімен шешеміз: 0 мен 14 арасынан дұрыс pH-ты іздейміз. */
+function pH(v){
+  const na=CB*v/(VA+v),c=ca*VA/(VA+v),ka=ACIDS[ai].ka;let lo=0,hi=14;
+  for(let i=0;i<40;i++){const m=(lo+hi)/2,h=10**-m,A=ka===Infinity?c:c*ka/(ka+h);
+    if(h+na-KW/h-A>0)lo=m;else hi=m}
+  return (lo+hi)/2;
+}
+const shade=p=>Math.min(1,Math.max(0,(p-INDS[ii].lo)/(INDS[ii].hi-INDS[ii].lo)));
+
+$('ticks').innerHTML=[0,10,20,30,40,50].map(t=>`<path d="M190 ${30+t*4}h7"/><text x="201" y="${34.5+t*4}" stroke="none">${t||''}</text>`).join('');
+
+function draw(){
+  const v=V(),p=pH(v),k=shade(p),I=INDS[ii],hide=exam&&!done;
+  $('ph').textContent=hide?'?':fmt(p,2);$('vol').textContent=fmt(v,1);
+  $('ind').textContent=I.t[k===0?0:k<.6?1:2];
+  $('bur').setAttribute('y',30+v*4);$('bur').setAttribute('height',Math.max(0,205-v*4));
+  $('liq').setAttribute('y',402-v*1);
+  $('endc').textContent=I.end;$('hid').hidden=!hide;$('plot').style.display=hide?'none':'';
+  $('liq').setAttribute('fill',`rgb(${I.a.map((c,j)=>Math.round(c+(I.b[j]-c)*k))})`);
+  $('undo').disabled=steps.length<2;$('tap').disabled=v>=MAX;document.querySelectorAll('[data-add]').forEach(b=>b.disabled=v+ +b.dataset.add>MAX+1e-9);if(hide)return;
+  
+  const W=$('plot').clientWidth||500,H=290,L=34,B=44,T=10,x=n=>L+n/MAX*(W-L-12),y=n=>T+(14-n)/14*(H-T-B);
+  let path='';for(let i=0;i<=v+1e-9;i+=.05)path+=(path?'L':'M')+x(i).toFixed(1)+' '+y(pH(i)).toFixed(1);
+  $('plot').innerHTML=`<rect x="${L}" y="${y(I.hi)}" width="${W-L-12}" height="${y(I.lo)-y(I.hi)}" fill="var(--hot)" opacity=".28"/>
+  <g fill="var(--ink)" font-size="13">${[0,7,14].map(n=>`<path d="M${L} ${y(n)}H${W-12}" stroke="var(--line)"/><text x="${L-8}" y="${y(n)+4}" text-anchor="end">${n}</text>`).join('')}
+  ${[0,10,20,30,40,50].map(n=>`<text x="${x(n)}" y="${H-B+18}" text-anchor="middle">${n}</text>`).join('')}
+  <text x="${W-12}" y="${H-6}" text-anchor="end">NaOH көлемі, мл</text><text x="${L}" y="${H-6}">тік ось: pH</text>
+  <text x="${W-18}" y="${y(I.hi)-6}" text-anchor="end">индикатор аралығы</text></g>
+  <path d="${path}" fill="none" stroke="var(--hot)" stroke-width="3" stroke-linejoin="round"/>
+  ${steps.slice(-60).map(s=>`<circle cx="${x(s)}" cy="${y(pH(s))}" r="3.5" fill="var(--ink)"/>`).join('')}<circle cx="${x(v)}" cy="${y(p)}" r="7" fill="var(--hot)" stroke="var(--bg)" stroke-width="2"/>`;
+}
+const drip=()=>{const d=$('drop');d.classList.remove('go');d.getBoundingClientRect();d.classList.add('go')};
+const add=n=>{if(V()+n>MAX+1e-9)return stop();steps.push(Math.round((V()+n)*10)/10);drip();draw()};
+function stop(){clearInterval(timer);timer=0;$('lab').classList.remove('open');$('tap').textContent='Кранды ашу';$('tap').setAttribute('aria-pressed','false')}
+$('tap').onclick=()=>{if(timer)return stop();timer=setInterval(()=>add(.2),400);$('lab').classList.add('open');$('tap').textContent='Кранды жабу';$('tap').setAttribute('aria-pressed','true')};
+const fresh=()=>{stop();ca=rnd();steps=[0];tries=0;done=false;$('ans').value='';$('verdict').textContent='';draw()};
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(+b.dataset.add));
+$('undo').onclick=()=>{stop();steps.pop();draw()};
+$('fresh').onclick=fresh;
+$('acid').innerHTML=ACIDS.map((a,i)=>`<option value="${i}">${a.n}</option>`).join('');
+$('indi').innerHTML=INDS.map((a,i)=>`<option value="${i}">${a.n}</option>`).join('');
+$('acid').onchange=e=>{ai=+e.target.value;fresh()};
+$('indi').onchange=e=>{ii=+e.target.value;exam?fresh():draw()};
+$('exam').onchange=e=>{exam=e.target.checked;fresh()};
+
+/* ===== ЖУРНАЛ: осы браузерде сақталады ===== */
+const KEY='zerthana-jurnal';
+try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d))log=d}catch{}
+function journal(){
+  try{localStorage.setItem(KEY,JSON.stringify(log))}catch{}
+  const pts=log.reduce((t,l)=>t+(+l.pts||0),0),avg=log.reduce((t,l)=>t+ +l.err,0)/log.length;
+  $('sum').textContent=log.length?`Тәжірибе: ${log.length}. Орташа қателік: ${fmt(avg,1)}%. Жиналған ұпай: ${pts}.`:'Журнал бос. Концентрацияны дұрыс тапсаңыз, нәтиже осында жазылады.';
+  $('wipe').hidden=!log.length;
+  const H=['Қышқыл','Индикатор','Табылған C','Нақты C','Қателік','Ұпай'];
+  $('jur').innerHTML=log.length?`<thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${log.slice(-10).reverse().map(l=>`<tr>${[ACIDS[+l.a]?.s,INDS[+l.i]?.n,fmt(+l.n,4),fmt(+l.ca,3),fmt(+l.err,1)+'%',l.pts==null?'жаттығу':+l.pts].map((c,j)=>`<td data-l="${H[j]}">${c}</td>`).join('')}</tr>`).join('')}</tbody>`:'';
+}
+$('wipe').onclick=()=>{log=[];journal()};
+$('check').onclick=()=>{
+  stop();
+  if(done){$('verdict').textContent='Бұл үлгі тексерілді. «Жаңа үлгі» түймесін басып, келесісін бастаңыз.';return}
+  const n=parseFloat($('ans').value.replace(',','.')),e=Math.abs(n-ca)/ca*100;
+  if(!(n>0)){$('verdict').textContent='Алдымен оң сан енгізіңіз, мысалы 0,100.';return}
+  if(e>2){tries++;$('verdict').textContent=ai===1&&ii===2?'Дәл емес. Метилоранж сірке қышқылына жарамайды: оның түсі эквиваленттік нүктеге жетпей өзгереді. Басқа индикатор таңдаңыз.':'Дәл емес. Түс өзгеретін жерге жақындағанда 0,1 мл-ден тамызып, қайта есептеңіз.';return}
+  const pts=exam?Math.max(0,(e<=1?3:2)-tries):null;done=true;
+  log.push({a:ai,i:ii,n,ca,err:e,pts});journal();draw();
+  $('verdict').textContent=`Дұрыс. Нақты мәні ${fmt(ca,3)} моль/л, қателігіңіз ${fmt(e,1)}%.`+(exam?` Ұпай: ${pts}.`:'');
+};
+$('ans').onkeydown=e=>{if(e.key==='Enter')$('check').click()};
+
+const list=()=>{const q=$('find').value.trim().toLowerCase(),r=DEVICES.filter(d=>Object.values(d).join(' ').toLowerCase().includes(q));
+  $('devs').innerHTML=r.map(d=>`<article><h3>${d.name}</h3><dl><dt>Қызметі</dt><dd>${d.use}</dd><dt>Қолдану</dt><dd>${d.how}</dd><dt>Қауіпсіздік</dt><dd>${d.safe}</dd></dl></article>`).join('')||'<p>Мұндай құрал табылмады. Басқа сөзбен іздеп көріңіз.</p>'};
+$('find').oninput=list;
+
+$('quiz').innerHTML=QUESTIONS.map((q,i)=>`<fieldset><legend>${q.q}</legend>${q.a.map((a,j)=>`<label><input type="radio" id="q${i}_${j}" name="q${i}" value="${j}">${a}</label>`).join('')}<p class="why" id="w${i}"></p></fieldset>`).join('')+'<button class="main">Нәтижені көру</button><p id="score" role="status" style="font-size:24px;font-weight:800;margin-top:16px"></p>';
+$('quiz').onsubmit=e=>{e.preventDefault();let s=0;QUESTIONS.forEach((q,i)=>{const c=document.querySelector(`[name=q${i}]:checked`),ok=c&&+c.value===q.ok;if(ok)s++;$('w'+i).textContent=!c?'Жауап таңдалмады.':(ok?'Дұрыс. ':'Қате. ')+q.why});$('score').textContent=`Нәтиже: ${QUESTIONS.length} сұрақтан ${s} дұрыс`};
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({ca,ai,ii,exam,tries,done,steps,ans:$('ans').value,find:$('find').value,quiz:QUESTIONS.map((_,i)=>document.querySelector(`[name=q${i}]:checked`)?.value??null)}));
+const start=d=>{if(d?.steps?.length){ca=d.ca;steps=d.steps;ai=d.ai||0;ii=d.ii||0;exam=!!d.exam;tries=d.tries||0;done=!!d.done;$('acid').value=ai;$('indi').value=ii;$('exam').checked=exam;$('ans').value=d.ans||'';$('find').value=d.find||'';d.quiz?.forEach((v,i)=>{const e=v!=null&&$(`q${i}_${v}`);if(e)e.checked=true})}list();journal();draw()};
+hot?.ready?hot.ready(start):start(hot?.data);
+const ro=new ResizeObserver(draw);ro.observe($('plot'));
+}
+</script>
+</body>
+</html>
